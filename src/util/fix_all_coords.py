@@ -17,7 +17,7 @@ INSTITUTE = "SMHI"
 #INSTITUTE = "METNo"
 
 # Root of the folder tree containing the files to update
-TARGET_ROOT = Path("/nobackup/accmls1/proj/cordex_cmip6/202604/netcdf/core")
+TARGET_ROOT = Path("/nobackup/accmls1/proj/cordex_cmip6/[SIM]/netcdf/tier1")
 
 # Prefix for the tracking_id (a new UUID is generated per file)
 TRACKING_PREFIX = "hdl:21.14103/"
@@ -40,9 +40,12 @@ print(f"Reference crs data: {crs_ref_data}")
 print(f"Reference crs attributes: {crs_ref_attrs}")
 
 # Recursive glob: every specified .nc file
-for filepath in list(TARGET_ROOT.rglob(f"*_HCLIMcom-{INSTITUTE}_*.nc")):
+filepaths = list(TARGET_ROOT.rglob(f"*_HCLIMcom-{INSTITUTE}_*.nc"))
+num_files = len(filepaths)
+
+for i, filepath in enumerate(filepaths):
     if DRY_RUN:
-        print(filepath)
+        print(f"[{i+1}/{num_files}]: {filepath}")
     else:
         try:
             with Dataset(filepath, "r+") as ds:
@@ -66,7 +69,7 @@ for filepath in list(TARGET_ROOT.rglob(f"*_HCLIMcom-{INSTITUTE}_*.nc")):
                 new_tracking_id = TRACKING_PREFIX + str(uuid.uuid4())
                 ds.setncattr("tracking_id", new_tracking_id)
 
-                print(f"OK: {filepath}  ({new_tracking_id})")
+                print(f"[{i+1}/{num_files}] OK: {filepath}  ({new_tracking_id})")
 
         except Exception as e:  # noqa: BLE001
-            print(f"ERROR {filepath}: {e}")
+            print(f"[{i+1}/{num_files}] ERROR {filepath}: {e}")
